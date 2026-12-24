@@ -1,0 +1,43 @@
+name: Build Prince Computer Scanner Pro APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Project
+        uses: actions/checkout@v4
+
+      - name: Bundle Offline PDF Engine (PDF.js + jsPDF)
+        run: |
+          mkdir -p app/src/main/assets/libs
+          curl -fsSL https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js -o app/src/main/assets/libs/pdf.min.js
+          curl -fsSL https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js -o app/src/main/assets/libs/pdf.worker.min.js
+          curl -fsSL https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js -o app/src/main/assets/libs/jspdf.umd.min.js
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build Installable APK
+        run: gradle assembleRelease
+
+      - name: Rename APK
+        run: cp app/build/outputs/apk/release/app-release.apk Prince_Computer_Scanner_Pro_v3.5.apk
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Prince_Computer_Scanner_Pro_v3.5_APK
+          path: Prince_Computer_Scanner_Pro_v3.5.apk
